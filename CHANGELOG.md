@@ -8,6 +8,8 @@ All notable changes to Token Bottles will be documented here.
 
 - Added complete clone, demo verification, live launch, alternate-port, and
   health-check installation instructions.
+- Updated the GitHub Actions runtime actions to their current Node 24-based
+  major versions.
 
 ## [0.1.0] - 2026-08-21
 
