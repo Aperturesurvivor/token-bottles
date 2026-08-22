@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.coverage
+.pytest_cache/
+
+# Private design history may contain real local usage totals.
+design/

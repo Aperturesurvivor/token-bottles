@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Token Bottles</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230878ed'/%3E%3Cpath d='M12 5h8v3h-8zM11 9h10l2 5v11c0 1.1-.9 2-2 2H11c-1.1 0-2-.9-2-2V14l2-5z' fill='white'/%3E%3Cpath d='M10 18h12v7H10z' fill='%239ed8ff'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-cluster">
+          <div class="brand">Token Bottles</div>
+          <span class="mode-label">Synthetic demo</span>
+        </div>
+        <div class="status-cluster">
+          <span id="statusText" class="status-text" aria-live="polite">Reading local telemetry…</span>
+          <button id="refreshButton" class="refresh-button" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 7v5h-5M4 17v-5h5" />
+              <path d="M6.1 8.2A7 7 0 0 1 18.6 7M17.9 15.8A7 7 0 0 1 5.4 17" />
+            </svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <section class="primary" aria-labelledby="usageHeading">
+        <div class="usage-panel">
+          <h1 id="usageHeading" class="total">—</h1>
+          <p id="periodLabel" class="total-label">measured Codex tokens today</p>
+
+          <dl class="token-breakdown">
+            <div>
+              <dt>Uncached</dt>
+              <dd id="uncachedTokens">—</dd>
+            </div>
+            <div>
+              <dt>Cached</dt>
+              <dd id="cachedTokens">—</dd>
+            </div>
+            <div>
+              <dt>Generated</dt>
+              <dd id="generatedTokens">—</dd>
+            </div>
+            <div id="unclassifiedMetric" hidden>
+              <dt>Unsplit</dt>
+              <dd id="unclassifiedTokens">—</dd>
+            </div>
+          </dl>
+
+          <div class="range-control" role="group" aria-label="Usage period">
+            <button class="range-button is-selected" type="button" data-range="today" aria-pressed="true">Today</button>
+            <button class="range-button" type="button" data-range="7d" aria-pressed="false">7 days</button>
+            <button class="range-button" type="button" data-range="all" aria-pressed="false">Local history</button>
+          </div>
+        </div>
+
+        <div class="bottle-panel">
+          <div id="bottleShelf" class="bottle-shelf" aria-label="Estimated water bottles"></div>
+          <div class="shelf-line" aria-hidden="true"></div>
+          <div class="water-reading">
+            <div class="water-number"><span aria-hidden="true">≈</span> <strong id="waterMl">—</strong> <span class="unit">mL</span></div>
+            <p>research-estimated water equivalent</p>
+            <p class="bottle-fraction"><strong id="bottleCount">—</strong> × 500 mL bottles</p>
+            <p id="extraBottles" class="extra-bottles" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="method-band" aria-labelledby="measuredHeading">
+        <div>
+          <h2 id="measuredHeading">What is measured</h2>
+          <p id="measurementSummary">Tokens are read from Codex’s local records. Water is modeled from classified generated output only.</p>
+          <p id="coverageText" class="coverage-text"></p>
+        </div>
+        <div class="method-actions">
+          <button class="text-button" type="button" data-dialog="methodDialog">Method</button>
+          <button class="text-button" type="button" data-dialog="sourceDialog">Data source</button>
+          <span class="estimate-note">Estimate, not an OpenAI measurement.</span>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="methodDialog" class="info-dialog">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+        <h2>How the bottle is calculated</h2>
+        <p>The center estimate is <strong>1.12 mL per 1,000 generated tokens</strong>.</p>
+        <p>It combines a modeled 0.31 Wh for a frontier-scale query with 300 output tokens and a measured production cooling-water ratio of 0.26 mL per 0.24 Wh.</p>
+        <dl class="method-equation">
+          <div><dt>Measured here</dt><dd>Codex token totals</dd></div>
+          <div><dt>Modeled here</dt><dd>Generated-token inference water</dd></div>
+          <div><dt>Sensitivity band</dt><dd id="sensitivityText">—</dd></div>
+        </dl>
+        <p class="dialog-caveat">Not included: Codex-specific serving differences, input/prefill energy, tools, networking, hardware manufacturing, construction, or electricity-generation water.</p>
+      </form>
+    </dialog>
+
+    <dialog id="sourceDialog" class="info-dialog">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+        <h2>Sources</h2>
+        <p><a href="https://arxiv.org/abs/2509.20241" target="_blank" rel="noreferrer">Oviedo et al. (2025)</a><br />Energy-per-query model and output-token assumptions.</p>
+        <p><a href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noreferrer">Elsworth et al. (2025)</a><br />Measured production cooling water and energy for a median Gemini Apps text prompt.</p>
+        <p><a href="https://help.openai.com/en/articles/20001478" target="_blank" rel="noreferrer">OpenAI usage guidance</a><br />Codex token-history categories and data-freshness context.</p>
+        <p class="dialog-caveat">In live mode, the app reads finalized numeric telemetry, saved session counters, and Codex’s per-task token totals in read-only mode. “Local history” is the union of those sources by task ID. It is not claimed as account-wide lifetime usage because deleted, remote-only, or older unavailable records cannot be recovered here. Demo mode reads no Codex files. No prompt or response text is sent to the browser.</p>
+      </form>
+    </dialog>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
