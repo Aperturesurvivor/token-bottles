@@ -22,28 +22,49 @@ The token counts are measured from local Codex records. The water value is an ex
 - A local Codex installation for live data
 - macOS for the double-click launcher; the Python command also works on other platforms when the same Codex files are available
 
-## Quick start
+## Installation
+
+Token Bottles does not install any dependencies or modify Codex. Clone the
+repository and enter its folder:
 
 ```sh
+git clone https://github.com/Aperturesurvivor/token-bottles.git
 cd token-bottles
-python3 server.py --open
 ```
 
-Clone or download the repository first, then run those commands from its parent folder.
-
-On macOS, you can instead double-click `Launch Token Bottles.command`.
-
-The app opens at <http://127.0.0.1:8784/>. `localhost` and `127.0.0.1` work only on the machine running the server.
-
-### Preview without reading Codex files
-
-Use the deterministic synthetic dataset for evaluation, screenshots, or development:
+First, verify the app with synthetic data. This mode does not read local Codex
+files:
 
 ```sh
 python3 server.py --demo --open
 ```
 
-Demo mode is visibly labeled and does not inspect `~/.codex`.
+Then stop it with `Control-C` and start live mode:
+
+```sh
+python3 server.py --open
+```
+
+On macOS, you can instead double-click `Launch Token Bottles.command` for live
+mode after cloning or downloading the repository.
+
+The app opens at <http://127.0.0.1:8784/>. `localhost` and `127.0.0.1` work only on the machine running the server.
+
+If port 8784 is already in use, choose another loopback port:
+
+```sh
+python3 server.py --demo --open --port 8785
+```
+
+To confirm a running server without opening the interface:
+
+```sh
+curl -fsS http://127.0.0.1:8784/api/health
+```
+
+No administrator access, package manager, account token, or environment
+variable is required. Live mode will show an explicit error if compatible local
+Codex records are unavailable.
 
 ### Useful options
 

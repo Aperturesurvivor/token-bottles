@@ -2,6 +2,13 @@
 
 All notable changes to Token Bottles will be documented here.
 
+## Unreleased
+
+### Documentation
+
+- Added complete clone, demo verification, live launch, alternate-port, and
+  health-check installation instructions.
+
 ## [0.1.0] - 2026-08-21
 
 ### Added
